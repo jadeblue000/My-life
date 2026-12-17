@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>MY LIFE</title>
+
+  <!-- Configurazione PWA iOS / iPhone -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="MY LIFE">
+  <meta name="theme-color" content="#F4F9F8">
+
+  <!-- Icona App iOS (SVG inline codificata per schermata Home) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310B981'/%3E%3Cstop offset='50%25' stop-color='%230EA5E9'/%3E%3Cstop offset='100%25' stop-color='%238B5CF6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='115' fill='url(%23g)'/%3E%3Ccircle cx='256' cy='256' r='135' fill='none' stroke='white' stroke-width='28' opacity='0.35'/%3E%3Cpath d='M185 262 L235 312 L335 205' fill='none' stroke='white' stroke-width='34' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <!-- Font Inter & Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #F4F9F8;
+      color: #1E293B;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overscroll-behavior-y: none;
+      overflow-x: hidden;
+    }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .glass-header {
+      background: rgba(244, 249, 248, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .glass-tabbar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .card-soft {
+      background: #FFFFFF;
+      border-radius: 22px;
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+      border: 1px solid rgba(226, 232, 240, 0.7);
+    }
+    .shadow-xs-fix {
+      box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- HEADER FISSO -->
+  <header class="sticky top-0 z-30 glass-header border-b border-slate-200/60">
+    <div class="max-w-lg mx-auto px-4 pt-3 pb-2.5 flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-gradient-to-tr from-emerald-500 via-sky-500 to-violet-500 text-white font-extrabold text-xs shadow-sm">ML</span>
+          <h1 class="text-lg font-extrabold tracking-tight text-slate-800">MY LIFE</h1>
+        </div>
+        <p id="headerDate" class="text-xs font-medium text-slate-500 mt-0.5 capitalize"></p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Badge Streak -->
+        <button type="button" onclick="navigateTo('stats')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 font-bold text-xs shadow-sm active:scale-95 transition">
+          <span>🔥</span>
+          <span id="streakBadge">4 gg</span>
+        </button>
+        <!-- Pulsante Dati & Impostazioni -->
+        <button type="button" onclick="openSettingsModal()" aria-label="Impostazioni e Backup" class="p-2 rounded-full bg-white border border-slate-200/80 text-slate-600 shadow-sm active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- PILL-BAR SCORREVOLE PER LE 12 SEZIONI -->
+    <div id="pillNav" class="max-w-lg mx-auto px-3 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+  </header>
+
+  <!-- CONTENITORE PRINCIPALE DINAMICO -->
+  <main id="appContent" class="max-w-lg mx-auto px-4 pt-3 space-y-4 fade-in"></main>
+
+  <!-- BOTTOM TAB BAR FISSA -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 glass-tabbar border-t border-slate-200/80">
+    <div class="max-w-lg mx-auto px-2 py-1.5 grid grid-cols-5 gap-1">
+      <button type="button" onclick="navigateTo('home')" data-tab="home" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 transition">
+        <span class="text-lg leading-none">🏡</span>
+        <span class="text-[11px] font-semibold mt-1">Home</span>
+      </button>
+      <button type="button" onclick="navigateTo('habits')" data-tab="habits" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 transition">
+        <span class="text-lg leading-none">✨</span>
+        <span class="text-[11px] font-semibold mt-1">Abitudini</span>
+      </button>
+      <button type="button" onclick="navigateTo('planner')" data-tab="planner" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 transition">
+        <span class="text-lg leading-none">🗓️</span>
+        <span class="text-[11px] font-semibold mt-1">Planner</span>
+      </button>
+      <button type="button" onclick="navigateTo('areas')" data-tab="areas" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 transition">
+        <span class="text-lg leading-none">🌈</span>
+        <span class="text-[11px] font-semibold mt-1">Aree</span>
+      </button>
+      <button type="button" onclick="navigateTo('stats')" data-tab="stats" class="tab-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 transition">
+        <span class="text-lg leading-none">📈</span>
+        <span class="text-[11px] font-semibold mt-1">Progressi</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODALE UNIVERSALE -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modalCard" class="w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto p-5 pb-8 sm:pb-5 transition-transform">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="modalTitle" class="text-base font-bold text-slate-800">Modifica</h3>
+        <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div id="modalBody" class="mt-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICA -->
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toastMsg" class="px-4 py-2.5 rounded-full bg-slate-800 text-white text-xs font-semibold shadow-lg flex items-center gap-2"></div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. CONFIGURAZIONE DELLE 12 SEZIONI & COSTANTI
+     *************************************************************************/
+    const SECTIONS = [
+      { id: 'home', label: 'Home', icon: '🏡', tab: 'home' },
+      { id: 'habits', label: 'Abitudini', icon: '✨', tab: 'habits' },
+      { id: 'planner', label: 'Planner', icon: '🗓️', tab: 'planner' },
+      { id: 'health', label: 'Salute & Ciclo', icon: '🌸', tab: 'areas' },
+      { id: 'fitness', label: 'Fitness', icon: '💪', tab: 'areas' },
+      { id: 'reading', label: 'Lettura', icon: '📚', tab: 'areas' },
+      { id: 'study', label: 'Studio', icon: '🎓', tab: 'areas' },
+      { id: 'hobby', label: 'Hobby', icon: '🎨', tab: 'areas' },
+      { id: 'personal', label: 'Crescita Pers.', icon: '🌱', tab: 'areas' },
+      { id: 'spiritual', label: 'Crescita Spirituale', icon: '💡', tab: 'areas' },
+      { id: 'goals', label: 'Obiettivi', icon: '🎯', tab: 'stats' },
+      { id: 'stats', label: 'Statistiche', icon: '📊', tab: 'stats' }
+    ];
+
+    const AREA_META = {
+      'Salute': { emoji: '🌸', badge: 'bg-rose-50 text-rose-600 border-rose-200' },
+      'Fitness': { emoji: '💪', badge: 'bg-emerald-50 text-emerald-600 border-emerald-200' },
+      'Lettura': { emoji: '📚', badge: 'bg-amber-50 text-amber-700 border-amber-200' },
+      'Studio': { emoji: '🎓', badge: 'bg-sky-50 text-sky-600 border-sky-200' },
+      'Hobby': { emoji: '🎨', badge: 'bg-violet-50 text-violet-600 border-violet-200' },
+      'Crescita Personale': { emoji: '🌱', badge: 'bg-teal-50 text-teal-700 border-teal-200' },
+      'Crescita Spirituale': { emoji: '💡', badge: 'bg-purple-50 text-purple-600 border-purple-200' }
+    };
+
+    const STORAGE_KEY = 'MY_LIFE_PWA_V2';
+
+    function getTodayStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().split('T')[0];
+    }
+
+    /*************************************************************************
+     * 2. STATO INIZIALE DI ESEMPIO & MIGRAZIONE SICURA
+     *************************************************************************/
+    function getDefaultState() {
+      const today = getTodayStr(0);
+      const tomorrow = getTodayStr(1);
+      return {
+        userName: 'Meravigliosa',
+        streak: 4,
+        habitFilter: 'Tutte',
+        quotes: [
+          "Non serve fare tutto oggi: basta un piccolo passo fatto con amore e costanza.",
+          "La costanza nasce dalla gentilezza verso te stessa, non dalla perfezione.",
+          "Ogni giorno in cui ti dedichi anche solo 10 minuti è una vittoria.",
+          "Fiorisci al tuo ritmo: ciò che coltivi oggi diventerà la tua forza domani."
+        ],
+        currentQuoteIndex: 0,
+        dailyCheckIn: {
+          [today]: { mood: '😊', energy: 4 }
+        },
+        habits: [
+          { id: 'h1', title: 'Bere 2L di acqua fresca', area: 'Salute', time: 'Mattina', freq: 'Tutti i giorni', streak: 6, completedDates: [getTodayStr(-2), getTodayStr(-1)], weekHistory: [true, true, false, true, true, true, false] },
+          { id: 'h2', title: 'Leggere almeno 15 pagine', area: 'Lettura', time: 'Sera', freq: 'Tutti i giorni', streak: 4, completedDates: [getTodayStr(-1), today], weekHistory: [true, false, true, true, true, true, true] },
+          { id: 'h3', title: '30 min movimento / camminata', area: 'Fitness', time: 'Pomeriggio', freq: '4 volte/sett.', streak: 3, completedDates: [getTodayStr(-1)], weekHistory: [false, true, false, true, false, true, false] },
+          { id: 'h4', title: 'Sessione di studio concentrato (45m)', area: 'Studio', time: 'Mattina', freq: 'Lun-Ven', streak: 5, completedDates: [today], weekHistory: [true, true, true, true, false, true, true] },
+          { id: 'h5', title: 'Lettura della Bibbia quotidiana', area: 'Crescita Spirituale', time: 'Mattina', freq: 'Tutti i giorni', streak: 7, completedDates: [getTodayStr(-2), getTodayStr(-1)], weekHistory: [true, true, true, true, true, true, false] },
+          { id: 'h6', title: '15 min spazio creativo / hobby', area: 'Hobby', time: 'Sera', freq: '3 volte/sett.', streak: 2, completedDates: [], weekHistory: [false, true, false, false, true, false, false] },
+          { id: 'h7', title: 'Journaling serale (1 pensiero)', area: 'Crescita Personale', time: 'Sera', freq: 'Tutti i giorni', streak: 4, completedDates: [getTodayStr(-1)], weekHistory: [true, true, false, true, true, true, false] },
+          { id: 'h8', title: 'Studio personale della Bibbia e appunti', area: 'Crescita Spirituale', time: 'Sera', freq: '3 volte/sett.', streak: 4, completedDates: [], weekHistory: [true, false, true, false, true, false, false] }
+        ],
+        plannerSelectedDate: today,
+        tasks: [
+          { id: 't1', date: today, time: '09:30', title: 'Pianificare gli obiettivi della settimana', priority: 'Alta', area: 'Crescita Personale', done: true },
+          { id: 't2', date: today, time: '14:30', title: 'Sessione studio + ripasso appunti', priority: 'Alta', area: 'Studio', done: false },
+          { id: 't3', date: today, time: '18:30', title: 'Pilates / stretching rilassante 30 min', priority: 'Media', area: 'Fitness', done: false },
+          { id: 't4', date: tomorrow, time: '10:00', title: 'Comprare tisane e frutta fresca', priority: 'Bassa', area: 'Salute', done: false },
+          { id: 't5', date: tomorrow, time: '17:00', title: 'Dedicare tempo al mio progetto creativo', priority: 'Media', area: 'Hobby', done: false }
+        ],
+        health: {
+          waterGlasses: 5,
+          waterGoal: 8,
+          sleepHours: 7.5,
+          sleepQuality: 'Riposante',
+          cyclePhase: 'Follicolare',
+          symptoms: ['Buona energia', 'Pelle luminosa'],
+          notes: 'Assumere vitamina D a colazione. Ricordare tisana rilassante la sera.'
+        },
+        fitness: {
+          weeklyGoal: 4,
+          workouts: [
+            { id: 'w1', date: today, type: 'Pilates & Core', duration: 35, intensity: 'Media', notes: 'Ottima sensazione di allungamento e postura' },
+            { id: 'w2', date: getTodayStr(-2), type: 'Camminata Veloce', duration: 45, intensity: 'Leggera', notes: 'All’aria aperta con podcast motivazionale' },
+            { id: 'w3', date: getTodayStr(-4), type: 'Total Body Tonificazione', duration: 40, intensity: 'Alta', notes: 'Circuito completo con manubri leggeri' }
+          ]
+        },
+        books: [
+          { id: 'b1', title: 'Atomic Habits', author: 'James Clear', totalPages: 320, currentPages: 185, status: 'In lettura', rating: 5, note: 'I piccoli miglioramenti dell’1% ogni giorno creano risultati straordinari.' },
+          { id: 'b2', title: 'Il potere di adesso', author: 'Eckhart Tolle', totalPages: 256, currentPages: 256, status: 'Completati', rating: 5, note: 'Ritornare al respiro nel momento presente.' },
+          { id: 'b3', title: 'Ikigai - Il metodo giapponese', author: 'Hector Garcia', totalPages: 208, currentPages: 0, status: 'Da leggere', rating: 4, note: 'Trovare ciò che unisce passione, missione e serenità.' }
+        ],
+        study: {
+          pomodoroMinutes: 25,
+          pomodorosToday: 2,
+          subjects: [
+            { id: 's1', name: 'Lingua Inglese (Conversazione & Vocabolario)', progress: 68, nextTopic: 'Espressioni idiomatiche e listening 20 min' },
+            { id: 's2', name: 'Corso Competenze Digitali & Organizzazione', progress: 45, nextTopic: 'Modulo 4: Gestione progetti e mappe mentali' }
+          ]
+        },
+        hobbies: [
+          { id: 'hb1', title: 'Fotografia & Editing Creativo', category: 'Arte Visiva', status: 'In corso', lastSession: '2 giorni fa', idea: 'Creare una mini raccolta di scatti con la luce del tramonto' },
+          { id: 'hb2', title: 'Cucina Sana & Dolci Fit', category: 'Cucina', status: 'Attivo', lastSession: 'Ieri', idea: 'Provare i pancake all’avena e mirtilli per domenica' },
+          { id: 'hb3', title: 'Acquerello Botanico', category: 'Pittura', status: 'Da iniziare', lastSession: 'Nuovo', idea: 'Dipingere foglie di eucalipto e fiori di lavanda' }
+        ],
+        personalGrowth: {
+          journalPrompt: 'Qual è una piccola cosa di cui sei fiera oggi?',
+          journalEntry: 'Nonostante la giornata piena, mi sono ritagliata 20 minuti solo per me senza guardare il telefono.',
+          lifeWheel: [
+            { area: 'Salute & Energia', score: 8 },
+            { area: 'Studio & Mente', score: 7 },
+            { area: 'Creatività & Hobby', score: 6 },
+            { area: 'Spiritualità & Luce', score: 8 },
+            { area: 'Organizzazione', score: 7 }
+          ],
+          affirmations: [
+            'Sono capace di costruire abitudini sane un passo alla volta.',
+            'Merito tempo, calma e spazio per coltivare ciò che amo.'
+          ]
+        },
+        spiritual: {
+          bibleReading: {
+            plan: 'Lettura quotidiana della Bibbia',
+            currentBook: 'Salmi & Vangelo di Giovanni',
+            lastRead: 'Salmo 23 • Giovanni 15:1-17',
+            chaptersRead: 42,
+            notes: 'Rimanere uniti alla vite: la vera costanza nasce dalla comunione quotidiana.'
+          },
+          personalStudies: [
+            {
+              id: 'sp_st1',
+              title: 'I frutti dello Spirito (Galati 5:22-23)',
+              verse: 'Galati 5:22-23',
+              status: 'In corso',
+              notes: 'Analisi di ogni qualità: amore, gioia, pace, pazienza, gentilezza e autocontrollo nella vita quotidiana.'
+            },
+            {
+              id: 'sp_st2',
+              title: 'La preghiera modello nei Vangeli',
+              verse: 'Matteo 6:9-13',
+              status: 'Completato',
+              notes: 'Approfondimento sul significato della fiducia quotidiana e del perdono.'
+            }
+          ],
+          studyIdeas: [
+            { id: 'sp_id1', topic: 'Donne di fede nella Bibbia (Rut, Ester, Maria)', category: 'Personaggi biblici' },
+            { id: 'sp_id2', topic: 'I Salmi di fiducia nei momenti difficili', category: 'Libri poetici' },
+            { id: 'sp_id3', topic: 'Le parabole di Gesù sul Regno', category: 'Vangeli' }
+          ]
+        },
+        goals: [
+          {
+            id: 'g1', title: 'Costruire una routine mattutina energizzante', area: 'Crescita Personale', term: 'Breve termine',
+            milestones: [
+              { id: 'm1', text: 'Svegliarmi senza snooze per 7 giorni', done: true },
+              { id: 'm2', text: 'Bere un bicchiere d’acqua appena sveglia', done: true },
+              { id: 'm3', text: '10 minuti di stretching o lettura', done: false }
+            ]
+          },
+          {
+            id: 'g2', title: 'Leggere 12 libri quest’anno', area: 'Lettura', term: 'Lungo termine',
+            milestones: [
+              { id: 'm4', text: 'Completare il 1° libro del trimestre', done: true },
+              { id: 'm5', text: 'Finire Atomic Habits', done: false },
+              { id: 'm6', text: 'Leggere 15 minuti ogni sera prima di dormire', done: false }
+            ]
+          },
+          {
+            id: 'g3', title: 'Sentirmi forte e costante con il movimento', area: 'Fitness', term: 'Medio termine',
+            milestones: [
+              { id: 'm7', text: 'Fare almeno 3 allenamenti a settimana per un mese', done: true },
+              { id: 'm8', text: 'Provare una nuova lezione di Pilates o Yoga', done: false }
+            ]
+          }
+        ]
+      };
+    }
+
+    function ensureValidState(raw) {
+      const def = getDefaultState();
+      if (!raw || typeof raw !== 'object') return def;
+      const merged = { ...def, ...raw };
+      if (!Array.isArray(merged.habits)) merged.habits = def.habits;
+      if (!Array.isArray(merged.tasks)) merged.tasks = def.tasks;
+      if (!Array.isArray(merged.books)) merged.books = def.books;
+      if (!Array.isArray(merged.hobbies)) merged.hobbies = def.hobbies;
+      if (!Array.isArray(merged.goals)) merged.goals = def.goals;
+      if (!merged.health || typeof merged.health !== 'object') merged.health = def.health;
+      if (!Array.isArray(merged.health.symptoms)) merged.health.symptoms = def.health.symptoms;
+      if (!merged.fitness || !Array.isArray(merged.fitness.workouts)) merged.fitness = def.fitness;
+      if (!merged.study || !Array.isArray(merged.study.subjects)) merged.study = def.study;
+      if (!merged.personalGrowth || !Array.isArray(merged.personalGrowth.lifeWheel)) merged.personalGrowth = def.personalGrowth;
+      if (!merged.spiritual || !merged.spiritual.bibleReading) {
+        merged.spiritual = def.spiritual;
+      } else {
+        merged.spiritual.bibleReading = { ...def.spiritual.bibleReading, ...merged.spiritual.bibleReading };
+        if (!Array.isArray(merged.spiritual.personalStudies)) merged.spiritual.personalStudies = def.spiritual.personalStudies;
+        if (!Array.isArray(merged.spiritual.studyIdeas)) merged.spiritual.studyIdeas = def.spiritual.studyIdeas;
+      }
+      return merged;
+    }
+
+    let appState = loadState();
+    let activeSection = 'home';
+
+    let pomoInterval = null;
+    let pomoSecondsLeft = 25 * 60;
+    let pomoRunning = false;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('MY_LIFE_PWA_DATA_V1');
+        if (saved) {
+          return ensureValidState(JSON.parse(saved));
+        }
+      } catch (e) {
+        console.warn('Ripristino stato iniziale:', e);
+      }
+      return getDefaultState();
+    }
+
+    function saveState(silent = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        if (!silent) showToast('Salvato ✨');
+      } catch (e) {
+        showToast('Errore nel salvataggio locale');
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      const text = document.getElementById('toastMsg');
+      if (!box || !text) return;
+      text.textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('opacity-0'), 2100);
+    }
+
+    /*************************************************************************
+     * 3. NAVIGAZIONE & RENDERING PRINCIPALE
+     *************************************************************************/
+    function navigateTo(sectionId) {
+      activeSection = sectionId;
+      renderNavigation();
+      renderCurrentSection();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderNavigation() {
+      const now = new Date();
+      document.getElementById('headerDate').textContent = now.toLocaleDateString('it-IT', {
+        weekday: 'long', day: 'numeric', month: 'long'
+      });
+      document.getElementById('streakBadge').textContent = `${appState.streak} gg`;
+
+      const pillNav = document.getElementById('pillNav');
+      pillNav.innerHTML = SECTIONS.map(sec => {
+        const isActive = sec.id === activeSection;
+        return `
+          <button type="button" onclick="navigateTo('${sec.id}')" id="pill-${sec.id}"
+            class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition active:scale-95 ${
+              isActive
+                ? 'bg-slate-800 text-white shadow-sm'
+                : 'bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-50'
+            }">
+            <span>${sec.icon}</span>
+            <span>${sec.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const activePill = document.getElementById(`pill-${activeSection}`);
+      if (activePill) {
+        activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+
+      const currentMeta = SECTIONS.find(s => s.id === activeSection) || SECTIONS[0];
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isTabActive = btn.dataset.tab === currentMeta.tab;
+        btn.classList.toggle('bg-emerald-50', isTabActive);
+        btn.classList.toggle('text-emerald-700', isTabActive);
+        btn.classList.toggle('text-slate-500', !isTabActive);
+      });
+    }
+
+    function renderCurrentSection() {
+      const container = document.getElementById('appContent');
+      try {
+        let html = '';
+        switch (activeSection) {
+          case 'home': html = renderHome(); break;
+          case 'habits': html = renderHabits(); break;
+          case 'planner': html = renderPlanner(); break;
+          case 'areas': html = renderAreasHub(); break;
+          case 'health': html = renderHealth(); break;
+          case 'fitness': html = renderFitness(); break;
+          case 'reading': html = renderReading(); break;
+          case 'study': html = renderStudy(); break;
+          case 'hobby': html = renderHobby(); break;
+          case 'personal': html = renderPersonalGrowth(); break;
+          case 'spiritual': html = renderSpiritual(); break;
+          case 'goals': html = renderGoals(); break;
+          case 'stats': html = renderStats(); break;
+          default: html = renderHome();
+        }
+        container.innerHTML = html;
+      } catch (err) {
+        console.error('Errore rendering sezione:', activeSection, err);
+        container.innerHTML = `
+          <div class="card-soft p-5 text-center space-y-3">
+            <p class="text-sm font-bold text-slate-800">Si è verificato un piccolo imprevisto nel caricamento.</p>
+            <button type="button" onclick="resetAllDemoData()" class="px-4 py-2 rounded-2xl bg-emerald-500 text-white text-xs font-bold">Ripristina e Ricarica</button>
+          </div>
+        `;
+      }
+    }
+
+    /*************************************************************************
+     * 4. SEZIONE 1: HOME E DASHBOARD MOTIVAZIONALE
+     *************************************************************************/
+    function renderHome() {
+      const today = getTodayStr(0);
+      const completedHabitsToday = appState.habits.filter(h => h.completedDates.includes(today)).length;
+      const totalHabits = appState.habits.length;
+      const todayTasks = appState.tasks.filter(t => t.date === today);
+      const completedTasksToday = todayTasks.filter(t => t.done).length;
+
+      const totalItems = totalHabits + todayTasks.length;
+      const doneItems = completedHabitsToday + completedTasksToday;
+      const progressPct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+
+      const checkIn = appState.dailyCheckIn[today] || { mood: '😊', energy: 4 };
+      const quote = appState.quotes[appState.currentQuoteIndex % appState.quotes.length];
+
+      return `
+        <!-- CARD FRASE MOTIVAZIONALE -->
+        <div class="rounded-3xl p-5 bg-gradient-to-br from-emerald-500 via-teal-500 to-sky-500 text-white shadow-md relative overflow-hidden">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">✨ Ispirazione del giorno</span>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="nextQuote()" title="Cambia frase" class="p-1.5 rounded-full bg-white/20 hover:bg-white/30 text-xs active:scale-90 transition">🔄</button>
+              <button type="button" onclick="openAddQuoteModal()" title="Aggiungi frase personale" class="p-1.5 rounded-full bg-white/20 hover:bg-white/30 text-xs active:scale-90 transition">✏️</button>
+            </div>
+          </div>
+          <p class="text-sm font-medium leading-relaxed">“${escapeHtml(quote)}”</p>
+        </div>
+
+        <!-- PROGRESSO GIORNALIERO & UMORE -->
+        <div class="card-soft p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Il tuo ritmo di oggi</h2>
+              <p class="text-xs text-slate-500">${doneItems} di ${totalItems} passi completati</p>
+            </div>
+            <span class="text-xl font-extrabold text-emerald-600">${progressPct}%</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-emerald-400 to-sky-500 rounded-full transition-all duration-500" style="width: ${progressPct}%"></div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-semibold text-slate-400 block">Come ti senti oggi?</span>
+              <div class="flex gap-1.5 mt-1">
+                ${['🥰', '😊', '😌', '😴', '🥺'].map(m => `
+                  <button type="button" onclick="setDailyMood('${m}')" class="w-8 h-8 rounded-xl flex items-center justify-center text-base transition ${checkIn.mood === m ? 'bg-amber-100 ring-2 ring-amber-400 scale-105' : 'bg-slate-50 hover:bg-slate-100'}">${m}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="text-[11px] font-semibold text-slate-400 block">Energia (${checkIn.energy}/5)</span>
+              <div class="flex gap-1 mt-1.5 justify-end">
+                ${[1,2,3,4,5].map(lvl => `
+                  <button type="button" onclick="setDailyEnergy(${lvl})" class="w-5 h-6 rounded-md transition ${lvl <= checkIn.energy ? 'bg-emerald-400' : 'bg-slate-200'}"></button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FOCUS DI OGGI: ABITUDINI RAPIDE -->
+        <div class="card-soft p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">✨ Abitudini di oggi</h2>
+            <button type="button" onclick="navigateTo('habits')" class="text-xs font-semibold text-emerald-600">Vedi tutte →</button>
+          </div>
+          <div class="space-y-2">
+            ${appState.habits.slice(0, 6).map(h => {
+              const done = h.completedDates.includes(today);
+              const meta = AREA_META[h.area] || { emoji: '✨', badge: 'bg-slate-100 text-slate-600' };
+              return `
+                <div onclick="toggleHabitToday('${h.id}')" class="flex items-center justify-between p-3 rounded-2xl border transition cursor-pointer active:scale-[0.99] ${done ? 'bg-emerald-50/60 border-emerald-200/80' : 'bg-slate-50/60 border-slate-100'}">
+                  <div class="flex items-center gap-3">
+                    <div class="w-6 h-6 rounded-full flex items-center justify-center border-2 transition ${done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 bg-white'}">
+                      ${done ? '✓' : ''}
+                    </div>
+                    <div>
+                      <p class="text-xs font-semibold ${done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(h.title)}</p>
+                      <span class="text-[10px] font-medium text-slate-500">${meta.emoji} ${h.area} • ${h.time}</span>
+                    </div>
+                  </div>
+                  <span class="text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">🔥 ${h.streak}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- AGENDA DI OGGI DAL PLANNER -->
+        <div class="card-soft p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">🗓️ Impegni di oggi</h2>
+            <button type="button" onclick="openTaskModal()" class="text-xs font-semibold text-sky-600">+ Aggiungi</button>
+          </div>
+          ${todayTasks.length === 0 ? `<p class="text-xs text-slate-400 text-center py-3">Nessun impegno programmato per oggi 🎉</p>` : `
+            <div class="space-y-2">
+              ${todayTasks.map(t => `
+                <div onclick="toggleTask('${t.id}')" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50/80 border border-slate-100 cursor-pointer">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs border ${t.done ? 'bg-sky-500 border-sky-500 text-white' : 'bg-white border-slate-300'}">${t.done ? '✓' : ''}</span>
+                    <div>
+                      <p class="text-xs font-semibold ${t.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(t.title)}</p>
+                      <span class="text-[10px] text-slate-500">⏰ ${t.time} • ${t.area}</span>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+
+        <!-- ACCESSO RAPIDO ALLE SEZIONI -->
+        <div>
+          <h2 class="text-sm font-bold text-slate-800 mb-2.5 px-1">🌈 Tutte le tue Sezioni</h2>
+          <div class="grid grid-cols-3 gap-2.5">
+            ${SECTIONS.filter(s => s.id !== 'home').map(s => `
+              <button type="button" onclick="navigateTo('${s.id}')" class="card-soft p-3 flex flex-col items-center justify-center text-center active:scale-95 transition">
+                <span class="text-2xl mb-1">${s.icon}</span>
+                <span class="text-[11px] font-bold text-slate-700 leading-tight">${s.label}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 5. SEZIONE 2: TRACKER ABITUDINI (CON FILTRO PER AREA & CRUD)
+     *************************************************************************/
+    function renderHabits() {
+      const today = getTodayStr(0);
+      const daysLabels = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
+      const filter = appState.habitFilter || 'Tutte';
+      const areas = ['Tutte', ...Object.keys(AREA_META)];
+      const filteredHabits = filter === 'Tutte'
+        ? appState.habits
+        : appState.habits.filter(h => h.area === filter);
+
+      return `
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-800">✨ Le tue Abitudini</h2>
+            <p class="text-xs text-slate-500">Costruisci la tua costanza un giorno alla volta</p>
+          </div>
+          <button type="button" onclick="openHabitModal()" class="px-3.5 py-2 rounded-2xl bg-emerald-500 text-white text-xs font-bold shadow-sm active:scale-95 transition">+ Nuova</button>
+        </div>
+
+        <!-- Filtro rapido per area -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          ${areas.map(a => {
+            const active = filter === a;
+            const icon = a === 'Tutte' ? '🌈' : (AREA_META[a]?.emoji || '✨');
+            return `
+              <button type="button" onclick="setHabitFilter('${a}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-slate-600 border-slate-200'}">
+                ${icon} ${a}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="space-y-3">
+          ${filteredHabits.length === 0 ? `
+            <div class="card-soft p-6 text-center">
+              <p class="text-xs font-semibold text-slate-600">Nessuna abitudine in questa categoria</p>
+              <button type="button" onclick="openHabitModal()" class="mt-2 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">+ Aggiungi qui</button>
+            </div>
+          ` : filteredHabits.map(h => {
+            const doneToday = h.completedDates.includes(today);
+            const meta = AREA_META[h.area] || { emoji: '✨', badge: 'bg-slate-100 text-slate-600' };
+            return `
+              <div class="card-soft p-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div onclick="toggleHabitToday('${h.id}')" class="flex items-start gap-3 cursor-pointer flex-1">
+                    <span class="mt-0.5 w-7 h-7 rounded-full flex items-center justify-center border-2 shrink-0 transition ${doneToday ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 bg-white'}">
+                      ${doneToday ? '✓' : ''}
+                    </span>
+                    <div>
+                      <h3 class="text-sm font-bold ${doneToday ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(h.title)}</h3>
+                      <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${meta.badge}">${meta.emoji} ${h.area}</span>
+                        <span class="text-[10px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">🕒 ${h.time}</span>
+                        <span class="text-[10px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">🔁 ${h.freq}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="openHabitModal('${h.id}')" class="p-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs" title="Modifica">✏️</button>
+                    <button type="button" onclick="deleteHabit('${h.id}')" class="p-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs" title="Elimina">🗑️</button>
+                  </div>
+                </div>
+
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+                  <div class="flex items-center gap-1.5">
+                    ${daysLabels.map((lbl, idx) => {
+                      const active = idx === 6 ? doneToday : (h.weekHistory && h.weekHistory[idx]);
+                      return `
+                        <div class="flex flex-col items-center">
+                          <span class="text-[9px] text-slate-400 font-semibold">${lbl}</span>
+                          <span class="w-5 h-5 mt-0.5 rounded-full flex items-center justify-center text-[10px] font-bold ${active ? 'bg-emerald-400 text-white' : 'bg-slate-100 text-slate-400'}">${active ? '✓' : '·'}</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                  <span class="text-xs font-extrabold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200/70">🔥 ${h.streak} giorni</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 6. SEZIONE 3: PLANNER E CALENDARIO
+     *************************************************************************/
+    function renderPlanner() {
+      const selDate = appState.plannerSelectedDate || getTodayStr(0);
+      const stripDays = [-1, 0, 1, 2, 3, 4, 5].map(offset => {
+        const dStr = getTodayStr(offset);
+        const dObj = new Date(dStr + 'T12:00:00');
+        return {
+          dateStr: dStr,
+          dayName: dObj.toLocaleDateString('it-IT', { weekday: 'short' }),
+          dayNum: dObj.getDate(),
+          hasTasks: appState.tasks.some(t => t.date === dStr)
+        };
+      });
+
+      const dayTasks = appState.tasks
+        .filter(t => t.date === selDate)
+        .sort((a, b) => a.time.localeCompare(b.time));
+
+      return `
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-800">🗓️ Planner & Calendario</h2>
+            <p class="text-xs text-slate-500">Organizza le tue giornate con serenità</p>
+          </div>
+          <button type="button" onclick="openTaskModal()" class="px-3.5 py-2 rounded-2xl bg-sky-500 text-white text-xs font-bold shadow-sm active:scale-95 transition">+ Impegno</button>
+        </div>
+
+        <div class="card-soft p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold text-slate-700 capitalize">${new Date(selDate + 'T12:00:00').toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}</span>
+            <input type="date" value="${selDate}" onchange="selectPlannerDate(this.value)" class="text-xs font-semibold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-xl border border-sky-200">
+          </div>
+          <div class="grid grid-cols-7 gap-1.5">
+            ${stripDays.map(d => {
+              const isSel = d.dateStr === selDate;
+              return `
+                <button type="button" onclick="selectPlannerDate('${d.dateStr}')" class="flex flex-col items-center py-2 rounded-2xl transition ${isSel ? 'bg-sky-500 text-white shadow-sm' : 'bg-slate-50 text-slate-600'}">
+                  <span class="text-[10px] uppercase font-semibold opacity-80">${d.dayName}</span>
+                  <span class="text-sm font-extrabold mt-0.5">${d.dayNum}</span>
+                  <span class="w-1.5 h-1.5 rounded-full mt-1 ${d.hasTasks ? (isSel ? 'bg-white' : 'bg-sky-400') : 'bg-transparent'}"></span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          ${dayTasks.length === 0 ? `
+            <div class="card-soft p-6 text-center">
+              <p class="text-2xl mb-1">🌿</p>
+              <p class="text-xs font-semibold text-slate-600">Giornata libera da impegni</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Tocca "+ Impegno" per aggiungere un’attività o un promemoria.</p>
+            </div>
+          ` : dayTasks.map(t => {
+            const prioBadge = t.priority === 'Alta' ? 'bg-rose-50 text-rose-600' : (t.priority === 'Media' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600');
+            return `
+              <div class="card-soft p-3.5 flex items-center justify-between gap-2">
+                <div onclick="toggleTask('${t.id}')" class="flex items-center gap-3 cursor-pointer flex-1">
+                  <span class="w-6 h-6 rounded-lg flex items-center justify-center border-2 transition ${t.done ? 'bg-sky-500 border-sky-500 text-white' : 'border-slate-300 bg-white'}">${t.done ? '✓' : ''}</span>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-extrabold text-sky-600">${t.time}</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${prioBadge}">${t.priority}</span>
+                    </div>
+                    <p class="text-sm font-bold mt-0.5 ${t.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(t.title)}</p>
+                    <span class="text-[11px] text-slate-400">${t.area}</span>
+                  </div>
+                </div>
+                <div class="flex gap-1">
+                  <button type="button" onclick="openTaskModal('${t.id}')" class="p-1.5 rounded-xl bg-slate-100 text-xs">✏️</button>
+                  <button type="button" onclick="deleteTask('${t.id}')" class="p-1.5 rounded-xl bg-rose-50 text-xs">🗑️</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 7. HUB AREE DELLA VITA
+     *************************************************************************/
+    function renderAreasHub() {
+      const areasList = [
+        { id: 'health', title: 'Salute & Benessere Femminile', desc: 'Idratazione, sonno, ciclo mestruale e cura di sé', icon: '🌸', bg: 'from-rose-50 to-pink-50 border-rose-200/70' },
+        { id: 'fitness', title: 'Fitness & Movimento', desc: 'Allenamenti, energia fisica e obiettivo settimanale', icon: '💪', bg: 'from-emerald-50 to-teal-50 border-emerald-200/70' },
+        { id: 'reading', title: 'Lettura & Libri', desc: 'Libri in corso, pagine lette e citazioni preferite', icon: '📚', bg: 'from-amber-50 to-orange-50 border-amber-200/70' },
+        { id: 'study', title: 'Studio & Formazione', desc: 'Materie, progressi e Timer Pomodoro integrato', icon: '🎓', bg: 'from-sky-50 to-cyan-50 border-sky-200/70' },
+        { id: 'hobby', title: 'Hobby & Creatività', desc: 'Passioni, progetti personali e idee da realizzare', icon: '🎨', bg: 'from-violet-50 to-purple-50 border-violet-200/70' },
+        { id: 'personal', title: 'Crescita Personale', desc: 'Journaling, ruota della vita e affermazioni positive', icon: '🌱', bg: 'from-teal-50 to-emerald-50 border-teal-200/70' },
+        { id: 'spiritual', title: 'Crescita Spirituale', desc: 'Lettura della Bibbia, studio personale e idee di studio', icon: '💡', bg: 'from-purple-50 to-indigo-50 border-purple-200/70' }
+      ];
+
+      return `
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-800">🌈 Le Aree della tua Vita</h2>
+          <p class="text-xs text-slate-500">Tocca un’area per aprirla e personalizzarla</p>
+        </div>
+        <div class="space-y-3">
+          ${areasList.map(a => `
+            <button type="button" onclick="navigateTo('${a.id}')" class="w-full text-left p-4 rounded-3xl bg-gradient-to-r ${a.bg} border shadow-xs-fix flex items-center justify-between active:scale-[0.99] transition">
+              <div class="flex items-center gap-3.5">
+                <span class="text-3xl bg-white w-12 h-12 rounded-2xl flex items-center justify-center shadow-xs-fix">${a.icon}</span>
+                <div>
+                  <h3 class="text-sm font-extrabold text-slate-800">${a.title}</h3>
+                  <p class="text-xs text-slate-600 mt-0.5">${a.desc}</p>
+                </div>
+              </div>
+              <span class="text-slate-400 font-bold text-lg">›</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 8. SEZIONE 4: SALUTE E BENESSERE FEMMINILE
+     *************************************************************************/
+    function renderHealth() {
+      const h = appState.health;
+      const phases = [
+        { name: 'Mestruale', tip: 'Riposo, calore e dolcezza: ascolta il tuo corpo senza forzarti.', color: 'bg-rose-500 text-white' },
+        { name: 'Follicolare', tip: 'Energia in risalita! Ottimo momento per nuovi progetti e creatività.', color: 'bg-emerald-500 text-white' },
+        { name: 'Ovulatoria', tip: 'Picco di vitalità, comunicazione e fiducia in te stessa.', color: 'bg-amber-500 text-white' },
+        { name: 'Luteale', tip: 'Rallenta i ritmi, cura l’alimentazione e privilegia attività rilassanti.', color: 'bg-violet-500 text-white' }
+      ];
+      const currentPhaseObj = phases.find(p => p.name === h.cyclePhase) || phases[1];
+      const allSymptoms = ['Buona energia', 'Pelle luminosa', 'Crampi', 'Stanchezza', 'Gonfiore', 'Umore sereno', 'Sensibilità'];
+
+      return `
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-800">🌸 Salute & Benessere Femminile</h2>
+          <p class="text-xs text-slate-500">Ascolta i tuoi ritmi naturali e prenditi cura di te</p>
+        </div>
+
+        <div class="card-soft p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-slate-800">💧 Idratazione Quotidiana</h3>
+            <span class="text-xs font-extrabold text-sky-600">${h.waterGlasses} / ${h.waterGoal} bicchieri</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-3">
+            <button type="button" onclick="updateWater(-1)" class="w-10 h-10 rounded-2xl bg-slate-100 font-bold text-slate-700 active:scale-90 transition">−</button>
+            <div class="flex-1 flex justify-center gap-1.5 flex-wrap">
+              ${Array.from({ length: h.waterGoal }).map((_, i) => `
+                <span class="text-xl transition ${i < h.waterGlasses ? 'opacity-100 scale-105' : 'opacity-25'}">🥤</span>
+              `).join('')}
+            </div>
+            <button type="button" onclick="updateWater(1)" class="w-10 h-10 rounded-2xl bg-sky-500 text-white font-bold shadow-xs-fix active:scale-90 transition">+</button>
+          </div>
+        </div>
+
+        <div class="card-soft p-4">
+          <h3 class="text-sm font-bold text-slate-800 mb-2.5">🌙 Fase del Ciclo & Energia</h3>
+          <div class="grid grid-cols-2 gap-2">
+            ${phases.map(p => `
+              <button type="button" onclick="setCyclePhase('${p.name}')" class="py-2 px-3 rounded-2xl text-xs font-bold border transition ${h.cyclePhase === p.name ? p.color + ' border-transparent shadow-xs-fix' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                ${p.name}
+              </button>
+            `).join('')}
+          </div>
+          <div class="mt-3 p-3 rounded-2xl bg-rose-50/70 border border-rose-100 text-xs text-rose-900">
+            <strong>Consiglio per te:</strong> ${currentPhaseObj.tip}
+          </div>
+
+          <div class="mt-3">
+            <span class="text-[11px] font-semibold text-slate-400 block mb-1.5">Come sta il tuo corpo oggi?</span>
+            <div class="flex flex-wrap gap-1.5">
+              ${allSymptoms.map(sym => {
+                const active = h.symptoms.includes(sym);
+                return `
+                  <button type="button" onclick="toggleSymptom('${sym}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${active ? 'bg-rose-500 text-white border-rose-500' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                    ${sym}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="card-soft p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800">😴 Sonno & Note Personali</h3>
+            <button type="button" onclick="openHealthNotesModal()" class="text-xs font-semibold text-rose-600">✏️ Modifica</button>
+          </div>
+          <div class="flex gap-2">
+            <div class="flex-1 p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+              <span class="text-[10px] font-semibold text-indigo-500 uppercase">Ore di sonno</span>
+              <p class="text-base font-extrabold text-indigo-900 mt-0.5">${h.sleepHours} ore</p>
+            </div>
+            <div class="flex-1 p-3 rounded-2xl bg-teal-50/70 border border-teal-100">
+              <span class="text-[10px] font-semibold text-teal-600 uppercase">Qualità riposo</span>
+              <p class="text-base font-extrabold text-teal-900 mt-0.5">${escapeHtml(h.sleepQuality)}</p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-100">${escapeHtml(h.notes)}</p>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 9. SEZIONE 5: FITNESS & MOVIMENTO
+     *************************************************************************/
+    function renderFitness() {
+      const f = appState.fitness;
+      const count = f.workouts.length;
+      const pct = Math.min(100, Math.round((count / f.weeklyGoal) * 100));
+
+      return `
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-800">💪 Fitness & Movimento</h2>
+            <p class="text-xs text-slate-500">Muovi il corpo per celebrare ciò che sa fare</p>
+          </div>
+          <button type="button" onclick="openWorkoutModal()" class="px-3.5 py-2 rounded-2xl bg-emerald-500 text-white text-xs font-bold shadow-sm active:scale-95 transition">+ Allenamento</button>
+        </div>
+
+        <div class="card-soft p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-700">Obiettivo settimanale</span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-emerald-600">${count} / ${f.weeklyGoal} sessioni</span>
+              <button type="button" onclick="editFitnessGoal()" class="text-xs bg-slate-100 px-2 py-0.5 rounded-lg">✏️</button>
+            </div>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-emerald-500 rounded-full transition-all" style="width: ${pct}%"></div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          ${f.workouts.map(w => `
+            <div class="card-soft p-4 flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-extrabold text-slate-800">${escapeHtml(w.type)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">${w.duration} min</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${w.intensity}</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">📅 ${w.date}</p>
+                ${w.notes ? `<p class="text-xs text-slate-600 mt-1.5">${escapeHtml(w.notes)}</p>` : ''}
+              </div>
+              <div class="flex gap-1">
+                <button type="button" onclick="openWorkoutModal('${w.id}')" class="p-1.5 rounded-xl bg-slate-100 text-xs">✏️</button>
+                <button type="button" onclick="deleteWorkout('${w.id}')" class="p-1.5 rounded-xl bg-rose-50 text-xs">🗑️</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 10. SEZIONE 6: LETTURA & LIBRI
+     *************************************************************************/
+    function renderReading() {
+      return `
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-800">📚 La tua Libreria</h2>
+            <p class="text-xs text-slate-500">Nutri la mente una pagina alla volta</p>
+          </div>
+          <button type="button" onclick="openBookModal()" class="px-3.5 py-2 rounded-2xl bg-amber-500 text-white text-xs font-bold shadow-sm active:scale-95 transition">+ Libro</button>
+        </div>
+
+        <div class="space-y-3">
+          ${appState.books.map(b => {
+            const pct = b.totalPages > 0 ? Math.min(100, Math.round((b.currentPages / b.totalPages) * 100)) : 0;
+            const statusColor = b.status === 'Completati' ? 'bg-emerald-50 text-emerald-700' : (b.status === 'In lettura' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600');
+            return `
+              <div class="card-soft p-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${statusColor}">${b.status}</span>
+                    <h3 class="text-sm font-extrabold text-slate-800 mt-1">${escapeHtml(b.title)}</h3>
+                    <p class="text-xs text-slate-500">di ${escapeHtml(b.author)} • ${'⭐'.repeat(b.rating || 5)}</p>
+                  </div>
+                  <div class="flex gap-1">
+                    <button type="button" onclick="openBookModal('${b.id}')" class="p-1.5 rounded-xl bg-slate-100 text-xs">✏️</button>
+                    <button type="button" onclick="deleteBook('${b.id}')" class="p-1.5 rounded-xl bg-rose-50 text-xs">🗑️</button>
+                  </div>
+                </div>
+
+                <div class="mt-3">
+                  <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="font-semibold text-slate-600">${b.currentPages} / ${b.totalPages} pagine</span>
+                    <span class="font-extrabold text-amber-600">${pct}%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-amber-400 rounded-full transition-all" style="width: ${pct}%"></div>
+                  </div>
+                  ${b.status !== 'Completati' ? `
+                    <div class="mt-2.5 flex justify-end gap-1.5">
+                      <button type="button" onclick="addBookPages('${b.id}', 1)" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold active:scale-95 transition">+1 pag.</button>
+                      <button type="button" onclick="addBookPages('${b.id}', 10)" class="px-3 py-1 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold active:scale-95 transition">+10 pagine</button>
+                    </div>
+                  ` : ''}
+                </div>
+
+                ${b.note ? `<p class="mt-2.5 text-xs italic text-slate-600 bg-amber-50/40 p-2.5 rounded-xl border border-amber-100/70">“${escapeHtml(b.note)}”</p>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 11. SEZIONE 7: STUDIO & TIMER POMODORO
+     *************************************************************************/
+    function renderStudy() {
+      const mins = String(Math.floor(pomoSecondsLeft / 60)).padStart(2, '0');
+      const secs = String(pomoSecondsLeft % 60).padStart(2, '0');
+
+      return `
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-800">🎓 Studio & Focus</h2>
+            <p class="text-xs text-slate-500">Concentrazione gentile con tecnica Pomodoro</p>
+          </div>
+          <button type="button" onclick="openSubjectModal()" class="px-3.5 py-2 rounded-2xl bg-sky-500 text-white text-xs font-bold shadow-sm active:scale-95 transition">+ Materia</button>
+        </div>
+
+        <div class="card-soft p-5 text-center bg-gradient-to-b from-sky-50/70 to-white">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 bg-sky-100/80 px-3 py-1 rounded-full">⏱️ Timer Focus</span>
+          <div id="pomoDisplay" class="text-4xl font-extrabold text-slate-800 my-3 tracking-tight">${mins}:${secs}</div>
+          <div class="flex items-center justify-center gap-2">
+            <button type="button" onclick="togglePomodoro()" class="px-5 py-2.5 rounded-2xl bg-sky-500 text-white text-xs font-bold shadow-sm active:scale-95 transition">
+              ${pomoRunning ? '⏸️ Pausa' : '▶️ Avvia Focus'}
+            </button>
+            <button type="button" onclick="resetPomodoro()" class="px-4 py-2.5 rounded-2xl bg-slate-100 text-slate-700 text-xs font-bold active:scale-95 transition">Reset</button>
+          </div>
+          <p class="text-xs text-slate-500 mt-3">Sessioni completate oggi: <strong class="text-sky-600">${appState.study.pomodorosToday} 🍅</strong></p>
+        </div>
+
+        <div class="space-y-3">
+          ${appState.study.subjects.map(s => `
+            <div class="card-soft p-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-800">${escapeHtml(s.name)}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">📌 Prossimo passo: ${escapeHtml(s.nextTopic)}</p>
+                </div>
+                <div class="flex gap-1">
+                  <button type="button" onclick="openSubjectModal('${s.id}')" class="p-1.5 rounded-xl bg-slate-100 text-xs">✏️</button>
+                  <button type="button" onclick="deleteSubject('${s.id}')" class="p-1.5 rounded-xl bg-rose-50 text-xs">🗑️</button>
+                </div>
+              </div>
+              <div class="mt-3">
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-500 font-medium">Avanzamento programma</span>
+                  <span class="font-extrabold text-sky-600">${s.progress}%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-sky-500 rounded-full" style="width: ${s.progress}%"></div>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 12. SEZIONE 8: HOBBY & CREATIVITÀ
+     *************************************************************************/
+    function renderHobby() {
+      return `
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-800">🎨 Hobby & Creatività</h2>
+            <p class="text-xs text-slate-500">Il tempo dedicato alle tue passioni rigenera l’anima</p>
+          </div>
+          <button type="button" onclick="openHobbyModal()" class="px-3.5 py-2 rounded-2xl bg-violet-500 text-white text-xs font-bold shadow-sm active:scale-95 transition">+ Hobby</button>
+        </div>
+
+        <div class="space-y-3">
+          ${appState.hobbies.map(hb => `
+            <div class="card-soft p-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700">${escapeHtml(hb.category)}</span>
+                    <span class="text-[10px] font-semibold text-slate-400">Ultimo momento: ${escapeHtml(hb.lastSession)}</span>
+                  </div>
+                  <h3 class="text-sm font-extrabold text-slate-800 mt-1">${escapeHtml(hb.title)}</h3>
+                  <p class="text-xs text-slate-600 mt-1">💡 ${escapeHtml(hb.idea)}</p>
+                </div>
+                <div class="flex gap-1">
+                  <button type="button" onclick="openHobbyModal('${hb.id}')" class="p-1.5 rounded-xl bg-slate-100 text-xs">✏️</button>
+                  <button type="button" onclick="deleteHobby('${hb.id}')" class="p-1.5 rounded-xl bg-rose-50 text-xs">🗑️</button>
+                </div>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between items-center">
+                <span class="text-[11px] font-semibold text-violet-600">Stato: ${escapeHtml(hb.status)}</span>
+                <button type="button" onclick="logHobbyToday('${hb.id}')" class="px-3 py-1 rounded-xl bg-violet-50 text-violet-700 text-xs font-bold active:scale-95 transition">✨ Ho praticato oggi</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 13. SEZIONE 9: CRESCITA PERSONALE
+     *************************************************************************/
+    function renderPersonalGrowth() {
+      const pg = appState.personalGrowth;
+      return `
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-800">🌱 Crescita Personale</h2>
+          <p class="text-xs text-slate-500">Riflessioni, gratitudine e consapevolezza di te</p>
+        </div>
+
+        <div class="card-soft p-4 bg-gradient-to-br from-teal-50/70 to-white">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-teal-700">✍️ Spazio Journaling</span>
+            <button type="button" onclick="openJournalModal()" class="text-xs font-semibold text-teal-600">✏️ Modifica</button>
+          </div>
+          <p class="text-xs font-bold text-slate-800">${escapeHtml(pg.journalPrompt)}</p>
+          <p class="text-xs text-slate-600 mt-2 p-3 rounded-2xl bg-white border border-teal-100 leading-relaxed">“${escapeHtml(pg.journalEntry)}”</p>
+        </div>
+
+        <div class="card-soft p-4">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">🎡 Equilibrio nelle Aree (1–10)</h3>
+          <div class="space-y-3">
+            ${pg.lifeWheel.map((item, idx) => `
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="font-semibold text-slate-700">${escapeHtml(item.area)}</span>
+                  <span class="font-extrabold text-teal-600">${item.score}/10</span>
+                </div>
+                <input type="range" min="1" max="10" value="${item.score}" onchange="updateWheelScore(${idx}, this.value)" class="w-full accent-teal-500">
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="card-soft p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-sm font-bold text-slate-800">💛 Affermazioni Positive</h3>
+            <button type="button" onclick="openAddAffirmationModal()" class="text-xs font-semibold text-emerald-600">+ Aggiungi</button>
+          </div>
+          <div class="space-y-2">
+            ${pg.affirmations.map((aff, idx) => `
+              <div class="flex items-center justify-between p-3 rounded-2xl bg-emerald-50/50 border border-emerald-100 text-xs text-slate-700 gap-2">
+                <span>✨ ${escapeHtml(aff)}</span>
+                <button type="button" onclick="deleteAffirmation(${idx})" class="text-rose-400 text-xs shrink-0">✕</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 14. SEZIONE 10: CRESCITA SPIRITUALE
+     *************************************************************************/
+    function renderSpiritual() {
+      const sp = appState.spiritual || getDefaultState().spiritual;
+      const br = sp.bibleReading || getDefaultState().spiritual.bibleReading;
+      const studies = Array.isArray(sp.personalStudies) ? sp.personalStudies : [];
+      const ideas = Array.isArray(sp.studyIdeas) ? sp.studyIdeas : [];
+      const spiritualHabits = appState.habits.filter(h => h.area === 'Crescita Spirituale');
+      const today = getTodayStr(0);
+
+      return `
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-800">💡 Crescita Spirituale</h2>
+          <p class="text-xs text-slate-500">Lettura della Bibbia, studio personale e idee di studio</p>
+        </div>
+
+        <div class="card-soft p-4 bg-gradient-to-br from-violet-50/80 via-white to-sky-50/50">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-violet-700 bg-violet-100/80 px-2.5 py-1 rounded-full">📖 Lettura della Bibbia</span>
+            <button type="button" onclick="openBibleReadingModal()" class="text-xs font-semibold text-violet-600">✏️ Modifica</button>
+          </div>
+          <h3 class="text-sm font-extrabold text-slate-800 mt-1">${escapeHtml(br.currentBook)}</h3>
+          <p class="text-[11px] font-medium text-slate-500 mt-0.5">Piano: ${escapeHtml(br.plan)}</p>
+
+          <div class="mt-3 p-3 rounded-2xl bg-white border border-violet-100 flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase text-violet-500 block">Ultimo brano letto</span>
+              <span class="text-xs font-bold text-slate-800">${escapeHtml(br.lastRead)}</span>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] font-bold uppercase text-slate-400 block">Capitoli</span>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-sm font-extrabold text-violet-700">${br.chaptersRead}</span>
+                <button type="button" onclick="incrementBibleChapters()" class="px-2 py-0.5 rounded-lg bg-violet-500 text-white text-[11px] font-bold active:scale-90 transition">+1</button>
+              </div>
+            </div>
+          </div>
+
+          ${br.notes ? `<p class="mt-2.5 text-xs text-slate-600 bg-violet-50/50 p-2.5 rounded-xl border border-violet-100/70">💡 ${escapeHtml(br.notes)}</p>` : ''}
+        </div>
+
+        <div class="card-soft p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-800">📝 Studio Personale</h3>
+            <button type="button" onclick="openPersonalStudyModal()" class="px-3 py-1 rounded-xl bg-violet-500 text-white text-xs font-bold active:scale-95 transition">+ Studio</button>
+          </div>
+          <div class="space-y-2.5">
+            ${studies.length === 0 ? `<p class="text-xs text-slate-400 text-center py-2">Nessuno studio attivo: aggiungine uno qui sopra!</p>` : studies.map(st => {
+              const badge = st.status === 'Completato' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700';
+              return `
+                <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-100">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badge}">${escapeHtml(st.status)}</span>
+                        ${st.verse ? `<span class="text-[10px] font-bold text-violet-600">📌 ${escapeHtml(st.verse)}</span>` : ''}
+                      </div>
+                      <h4 class="text-xs font-extrabold text-slate-800 mt-1">${escapeHtml(st.title)}</h4>
+                    </div>
+                    <div class="flex gap-1 shrink-0">
+                      <button type="button" onclick="openPersonalStudyModal('${st.id}')" class="p-1.5 rounded-xl bg-white border border-slate-200 text-xs">✏️</button>
+                      <button type="button" onclick="deletePersonalStudy('${st.id}')" class="p-1.5 rounded-xl bg-rose-50 text-xs">🗑️</button>
+                    </div>
+                  </div>
+                  ${st.notes ? `<p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(st.notes)}</p>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="card-soft p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-800">💡 Idee di Studio</h3>
+            <button type="button" onclick="openStudyIdeaModal()" class="px-3 py-1 rounded-xl bg-violet-50 text-violet-700 border border-violet-200 text-xs font-bold active:scale-95 transition">+ Idea</button>
+          </div>
+          <div class="space-y-2">
+            ${ideas.length === 0 ? `<p class="text-xs text-slate-400 text-center py-2">Aggiungi qui i temi o libri biblici che vorresti studiare.</p>` : ideas.map(idea => `
+              <div class="flex items-center justify-between p-2.5 rounded-2xl bg-violet-50/40 border border-violet-100/80 gap-2">
+                <div>
+                  <span class="text-[10px] font-bold text-violet-600 uppercase">${escapeHtml(idea.category)}</span>
+                  <p class="text-xs font-semibold text-slate-800">${escapeHtml(idea.topic)}</p>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="promoteIdeaToStudy('${idea.id}')" title="Trasforma in Studio Personale" class="px-2 py-1 rounded-xl bg-white border border-violet-200 text-[10px] font-bold text-violet-700">Inizia →</button>
+                  <button type="button" onclick="deleteStudyIdea('${idea.id}')" class="p-1.5 rounded-xl bg-rose-50 text-xs">🗑️</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="card-soft p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-sm font-bold text-slate-800">💡 Abitudini Spirituali</h3>
+            <button type="button" onclick="openHabitModal(null, 'Crescita Spirituale')" class="text-xs font-semibold text-violet-600">+ Nuova</button>
+          </div>
+          <div class="space-y-2">
+            ${spiritualHabits.map(h => {
+              const done = h.completedDates.includes(today);
+              return `
+                <div onclick="toggleHabitToday('${h.id}')" class="flex items-center justify-between p-2.5 rounded-2xl border cursor-pointer ${done ? 'bg-violet-50/70 border-violet-200' : 'bg-slate-50/70 border-slate-100'}">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs border-2 ${done ? 'bg-violet-500 border-violet-500 text-white' : 'bg-white border-slate-300'}">${done ? '✓' : ''}</span>
+                    <span class="text-xs font-semibold ${done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(h.title)}</span>
+                  </div>
+                  <span class="text-[10px] font-bold text-amber-600">🔥 ${h.streak}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 15. SEZIONE 11: OBIETTIVI & MILESTONE
+     *************************************************************************/
+    function renderGoals() {
+      return `
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-800">🎯 I tuoi Obiettivi</h2>
+            <p class="text-xs text-slate-500">Trasforma i tuoi desideri in piccoli passi concreti</p>
+          </div>
+          <button type="button" onclick="openGoalModal()" class="px-3.5 py-2 rounded-2xl bg-amber-500 text-white text-xs font-bold shadow-sm active:scale-95 transition">+ Obiettivo</button>
+        </div>
+
+        <div class="space-y-3">
+          ${appState.goals.map(g => {
+            const totalM = g.milestones.length;
+            const doneM = g.milestones.filter(m => m.done).length;
+            const pct = totalM > 0 ? Math.round((doneM / totalM) * 100) : 0;
+            return `
+              <div class="card-soft p-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">${escapeHtml(g.area)}</span>
+                      <span class="text-[10px] font-semibold text-slate-400">${escapeHtml(g.term)}</span>
+                    </div>
+                    <h3 class="text-sm font-extrabold text-slate-800 mt-1">${escapeHtml(g.title)}</h3>
+                  </div>
+                  <div class="flex gap-1">
+                    <button type="button" onclick="openGoalModal('${g.id}')" class="p-1.5 rounded-xl bg-slate-100 text-xs">✏️</button>
+                    <button type="button" onclick="deleteGoal('${g.id}')" class="p-1.5 rounded-xl bg-rose-50 text-xs">🗑️</button>
+                  </div>
+                </div>
+
+                <div class="mt-3">
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-500">${doneM} di ${totalM} tappe</span>
+                    <span class="font-extrabold text-amber-600">${pct}%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+
+                <div class="mt-3 space-y-1.5">
+                  ${g.milestones.map(m => `
+                    <div onclick="toggleMilestone('${g.id}', '${m.id}')" class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50/80 cursor-pointer">
+                      <span class="w-4 h-4 rounded flex items-center justify-center text-[10px] border ${m.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white border-slate-300'}">${m.done ? '✓' : ''}</span>
+                      <span class="text-xs ${m.done ? 'line-through text-slate-400' : 'text-slate-700'}">${escapeHtml(m.text)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 16. SEZIONE 12: STATISTICHE E PROGRESSI
+     *************************************************************************/
+    function renderStats() {
+      const today = getTodayStr(0);
+      const completedToday = appState.habits.filter(h => h.completedDates.includes(today)).length;
+      const booksRead = appState.books.filter(b => b.status === 'Completati').length;
+      const totalWorkouts = appState.fitness.workouts.length;
+
+      const weekBars = [
+        { day: 'Lun', pct: 71 },
+        { day: 'Mar', pct: 85 },
+        { day: 'Mer', pct: 57 },
+        { day: 'Gio', pct: 85 },
+        { day: 'Ven', pct: 71 },
+        { day: 'Sab', pct: 85 },
+        { day: 'Oggi', pct: appState.habits.length ? Math.round((completedToday / appState.habits.length) * 100) : 0 }
+      ];
+
+      return `
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-800">📊 Statistiche & Progressi</h2>
+            <p class="text-xs text-slate-500">Guarda quanta strada stai facendo</p>
+          </div>
+          <button type="button" onclick="navigateTo('goals')" class="px-3 py-1.5 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">🎯 Obiettivi →</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="card-soft p-3.5 bg-gradient-to-br from-amber-50 to-white">
+            <span class="text-xs text-amber-700 font-semibold">🔥 Streak Attuale</span>
+            <p class="text-2xl font-extrabold text-slate-800 mt-1">${appState.streak} giorni</p>
+          </div>
+          <div class="card-soft p-3.5 bg-gradient-to-br from-emerald-50 to-white">
+            <span class="text-xs text-emerald-700 font-semibold">✨ Abitudini Oggi</span>
+            <p class="text-2xl font-extrabold text-slate-800 mt-1">${completedToday}/${appState.habits.length}</p>
+          </div>
+          <div class="card-soft p-3.5 bg-gradient-to-br from-sky-50 to-white">
+            <span class="text-xs text-sky-700 font-semibold">💪 Allenamenti</span>
+            <p class="text-2xl font-extrabold text-slate-800 mt-1">${totalWorkouts} sessioni</p>
+          </div>
+          <div class="card-soft p-3.5 bg-gradient-to-br from-violet-50 to-white">
+            <span class="text-xs text-violet-700 font-semibold">📚 Libri Completati</span>
+            <p class="text-2xl font-extrabold text-slate-800 mt-1">${booksRead} libri</p>
+          </div>
+        </div>
+
+        <div class="card-soft p-4">
+          <h3 class="text-sm font-bold text-slate-800 mb-1">Costanza ultimi 7 giorni</h3>
+          <p class="text-[11px] text-slate-400 mb-4">Percentuale di abitudini completate</p>
+          <div class="grid grid-cols-7 gap-2 items-end h-36 pt-4 px-1">
+            ${weekBars.map(b => `
+              <div class="flex flex-col items-center h-full justify-end">
+                <span class="text-[10px] font-bold text-slate-500 mb-1">${b.pct}%</span>
+                <div class="w-full max-w-[26px] bg-slate-100 rounded-t-xl h-24 flex items-end overflow-hidden">
+                  <div class="w-full rounded-t-xl transition-all duration-500 ${b.day === 'Oggi' ? 'bg-gradient-to-t from-emerald-500 to-sky-400' : 'bg-emerald-300'}" style="height: ${b.pct}%"></div>
+                </div>
+                <span class="text-[11px] font-bold mt-1.5 ${b.day === 'Oggi' ? 'text-emerald-600' : 'text-slate-500'}">${b.day}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="p-4 rounded-3xl bg-emerald-50/80 border border-emerald-200/70 text-xs text-emerald-900 leading-relaxed">
+          <strong>💚 Ricorda sempre:</strong> Anche se salti un giorno, non ricominci da zero — ricominci dall’esperienza che hai già costruito. Ogni piccolo spunta conta!
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 17. AZIONI INTERATTIVE, MODALI & LOGICA CRUD COMPLETA
+     *************************************************************************/
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function openModal(title, bodyHtml) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+ }
